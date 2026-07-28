@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RACE BLOCK">
+<meta name="theme-color" content="#0B0E11">
+<title>Race Block · Hyrox Doubles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0E11; --panel:#141A1F; --panel2:#0F151A; --line:#232D35;
+  --bone:#E6EBEF; --muted:#7A8894; --muted2:#55636E;
+  --signal:#FF5B2E;
+  --run:#4CC2A0; --strength:#E0A73B; --intervals:#FF5B2E;
+  --hyrox:#C65CFF; --crossfit:#5B9CF5; --rest:#55636E; --race:#FF5B2E;
+  --disp:'Space Grotesk',system-ui,sans-serif;
+  --body:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--ink);color:var(--bone);font-family:var(--body);-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+::-webkit-scrollbar{width:0;height:0}
+.wrap{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:88px;position:relative}
+
+/* ---------- Top bar ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,var(--ink) 70%,rgba(11,14,17,0));padding:calc(env(safe-area-inset-top) + 14px) 20px 10px}
+.topbar-inner{display:flex;align-items:flex-end;justify-content:space-between}
+.brand{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.14em;color:var(--bone);text-transform:uppercase}
+.brand .dot{color:var(--signal)}
+.brand-sub{font-family:var(--body);font-size:11px;color:var(--muted);letter-spacing:.02em;margin-top:2px}
+.countdown{text-align:right;line-height:1}
+.cd-num{font-family:var(--disp);font-weight:700;font-size:34px;letter-spacing:-.02em;color:var(--signal);font-variant-numeric:tabular-nums}
+.cd-lbl{font-family:var(--disp);font-size:9px;font-weight:600;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-top:1px}
+
+/* phase strip */
+.phasestrip{display:flex;gap:4px;padding:12px 20px 4px}
+.phase-seg{flex:1;height:3px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.phase-seg .fill{position:absolute;inset:0;background:var(--signal);transform-origin:left;transform:scaleX(0)}
+.phase-seg.done .fill{transform:scaleX(1)}
+.phase-seg.active .fill{transform:scaleX(var(--p,0))}
+.phase-labels{display:flex;gap:4px;padding:6px 20px 0}
+.phase-labels span{flex:1;font-family:var(--disp);font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);text-align:center}
+.phase-labels span.on{color:var(--bone)}
+
+/* ---------- Tabs ---------- */
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:60;background:rgba(15,21,26,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);max-width:520px;margin:0 auto}
+.tab{flex:1;background:none;border:0;color:var(--muted2);font-family:var(--disp);font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:8px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;transition:color .18s}
+.tab svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tab.on{color:var(--signal)}
+
+/* ---------- Today view ---------- */
+.today{padding:8px 20px 20px}
+.eyebrow{font-family:var(--disp);font-size:10px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.eyebrow .tick{width:5px;height:5px;border-radius:50%;background:var(--signal)}
+
+.hero{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:0;left:0;width:4px;height:100%;background:var(--typecol,var(--signal))}
+.hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.type-chip{display:inline-flex;align-items:center;gap:7px;font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--typecol,var(--bone));padding:6px 12px;border:1px solid var(--typecol,var(--line));border-radius:999px;background:color-mix(in srgb,var(--typecol) 10%,transparent)}
+.type-dot{width:7px;height:7px;border-radius:50%;background:var(--typecol,var(--bone))}
+.daymeta{text-align:right;font-family:var(--disp);font-size:11px;color:var(--muted);letter-spacing:.04em;line-height:1.5}
+.daymeta b{color:var(--bone);font-weight:600}
+.hero-title{font-family:var(--disp);font-weight:700;font-size:26px;line-height:1.1;letter-spacing:-.02em;margin-bottom:6px}
+.hero-flag{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.hero-flag .hot{color:var(--hyrox);font-weight:600}
+
+.sec{margin-top:18px}
+.sec-name{font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--typecol,var(--signal));padding-bottom:9px;margin-bottom:11px;border-bottom:1px solid var(--line)}
+.ex{display:flex;gap:11px;padding:6px 0;font-size:14.5px;line-height:1.45;color:#CDD5DC}
+.ex .ix{font-family:var(--disp);font-size:11px;color:var(--muted2);font-variant-numeric:tabular-nums;padding-top:3px;min-width:16px}
+.ex.cue{color:var(--strength);font-style:italic}
+.ex.cue .ix{color:transparent}
+
+.complete-btn{width:100%;margin-top:24px;padding:17px;border-radius:15px;border:1px solid var(--typecol,var(--signal));background:color-mix(in srgb,var(--typecol) 12%,transparent);color:var(--typecol,var(--signal));font-family:var(--disp);font-size:14px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .18s}
+.complete-btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2}
+.complete-btn.done{background:var(--run);border-color:var(--run);color:#04120D}
+.complete-btn.done svg{stroke:#04120D}
+
+.notes{margin-top:12px}
+.notes textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:13px;color:var(--bone);font-family:var(--body);font-size:14px;padding:13px 15px;resize:vertical;min-height:52px;outline:none;line-height:1.5}
+.notes textarea:focus{border-color:var(--typecol,var(--signal))}
+.notes textarea::placeholder{color:var(--muted2)}
+
+.restday .hero-title{color:var(--muted)}
+.raceday .hero{background:linear-gradient(150deg,color-mix(in srgb,var(--signal) 18%,var(--panel)),var(--panel))}
+.raceday .hero-title{color:var(--signal);font-size:30px}
+
+/* nudge for non-today */
+.jump{margin-top:16px;display:flex;gap:10px}
+.jump button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--muted);font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.jump button:active{border-color:var(--signal);color:var(--bone)}
+
+/* ---------- Block view (timeline spine) ---------- */
+.block{padding:8px 20px 20px}
+.wk{margin-bottom:26px}
+.wk-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.wk-title{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.02em}
+.wk-phase{font-family:var(--disp);font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.spine{position:relative;padding-left:34px}
+.spine::before{content:"";position:absolute;left:9px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.node{position:relative;margin-bottom:9px}
+.node::before{content:"";position:absolute;left:-30px;top:15px;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid var(--typecol,var(--line));z-index:1}
+.node.done::before{background:var(--typecol,var(--run));box-shadow:0 0 0 3px color-mix(in srgb,var(--typecol) 25%,transparent)}
+.node.today::before{border-color:var(--signal);background:var(--signal);box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 30%,transparent)}
+.node-card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 15px;cursor:pointer;transition:border-color .15s;display:flex;align-items:center;gap:12px}
+.node.today .node-card{border-color:var(--signal)}
+.node-card:active{border-color:var(--typecol)}
+.nc-day{font-family:var(--disp);font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.04em;min-width:38px;line-height:1.3}
+.nc-day b{display:block;color:var(--bone);font-size:14px}
+.nc-body{flex:1;min-width:0}
+.nc-label{font-family:var(--disp);font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--typecol,var(--muted));margin-bottom:2px}
+.nc-title{font-size:13.5px;color:var(--bone);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc-out{font-family:var(--disp);font-size:10px;color:var(--muted2);font-variant-numeric:tabular-nums;text-align:right;line-height:1.2}
+.nc-check{width:20px;height:20px;flex-shrink:0}
+.nc-check svg{width:20px;height:20px;stroke:var(--run);fill:none;stroke-width:2.4}
+.flag-node .node-card{background:linear-gradient(120deg,color-mix(in srgb,var(--signal) 16%,var(--panel)),var(--panel));border-color:color-mix(in srgb,var(--signal) 40%,var(--line))}
+
+/* ---------- Stats view ---------- */
+.stats{padding:8px 20px 20px}
+.bigstat{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 22px;text-align:center;margin-bottom:16px;position:relative;overflow:hidden}
+.bigstat .pct{font-family:var(--disp);font-weight:700;font-size:58px;letter-spacing:-.03em;line-height:1;color:var(--bone);font-variant-numeric:tabular-nums}
+.bigstat .pct .u{font-size:26px;color:var(--muted)}
+.bigstat .cap{font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.progbar{height:8px;background:var(--panel2);border-radius:5px;margin-top:18px;overflow:hidden;border:1px solid var(--line)}
+.progbar .fill{height:100%;background:linear-gradient(90deg,var(--run),var(--signal));border-radius:5px;transition:width .5s}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.statcard{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}
+.statcard .n{font-family:var(--disp);font-weight:700;font-size:26px;color:var(--typecol,var(--bone));font-variant-numeric:tabular-nums;line-height:1}
+.statcard .l{font-family:var(--disp);font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.bytype{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
+.bytype h4{font-family:var(--disp);font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.tyrow{display:flex;align-items:center;gap:11px;margin-bottom:11px}
+.tyrow:last-child{margin-bottom:0}
+.tyrow .dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.tyrow .nm{font-size:13px;color:#CDD5DC;flex:1}
+.tyrow .ct{font-family:var(--disp);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tyrow .minibar{width:70px;height:5px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.tyrow .minibar .f{height:100%;border-radius:3px}
+
+/* ---------- Detail sheet ---------- */
+.sheet-bg{position:fixed;inset:0;z-index:80;background:rgba(6,9,11,.72);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .22s}
+.sheet-bg.open{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;max-width:520px;margin:0 auto;background:var(--panel);border-top-left-radius:24px;border-top-right-radius:24px;border:1px solid var(--line);border-bottom:0;padding:10px 20px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(100%);transition:transform .28s cubic-bezier(.16,1,.3,1);max-height:88vh;overflow-y:auto}
+.sheet.open{transform:translateY(0)}
+.grabber{width:38px;height:4px;background:var(--line);border-radius:3px;margin:6px auto 16px}
+
+.fadein{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brand">RACE<span class="dot">/</span>BLOCK</div>
+        <div class="brand-sub" id="brandSub">Hyrox Doubles · with Vasco</div>
+      </div>
+      <div class="countdown">
+        <div class="cd-num" id="cdNum">--</div>
+        <div class="cd-lbl" id="cdLbl">days out</div>
+      </div>
+    </div>
+    <div class="phasestrip" id="phaseStrip"></div>
+    <div class="phase-labels" id="phaseLabels"></div>
+  </div>
+
+  <div id="view"></div>
+</div>
+
+<div class="tabbar">
+  <button class="tab on" data-view="today" onclick="setView('today')">
+    <svg viewBox="0 0 24 24"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg>
+    Today
+  </button>
+  <button class="tab" data-view="block" onclick="setView('block')">
+    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="20" y2="6"/><line x1="8" y1="12" x2="20" y2="12"/><line x1="8" y1="18" x2="20" y2="18"/><circle cx="4" cy="6" r="1.4"/><circle cx="4" cy="12" r="1.4"/><circle cx="4" cy="18" r="1.4"/></svg>
+    Block
+  </button>
+  <button class="tab" data-view="stats" onclick="setView('stats')">
+    <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+    Stats
+  </button>
+</div>
+
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="grabber"></div><div id="sheetBody"></div></div>
+
+<script>
+const PROGRAMME = [
+  {
+    "date": "2026-07-26",
+    "dow": "Sun",
+    "daysOut": 27,
+    "week": 1,
+    "phase": "Build",
+    "type": "run",
+    "label": "Run",
+    "title": "Long Run - Zone 2",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "MOJO: Cat Cow 0:30, Quadruped Hip Circles 1x20, Supine Leg Swing 1x20, T-Spine Reach 1:00",
+          "Aerobic Prep: Run 10min easy"
+        ]
+      },
+      {
+        "name": "Main",
+        "items": [
+          "48min continuous run - easy Zone 2",
+          "Conversational pace, nasal breathing where possible"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-07-27",
+    "dow": "Mon",
+    "daysOut": 26,
+    "week": 1,
+    "phase": "Build",
+    "type": "strength",
+    "label": "Lower",
+    "title": "Lower Body Strength",
+    "sections": [
+      {
+        "name": "Core Activation",
+        "items": [
+          "TRX Body Saw 2x12",
+          "TRX Hamstring Curls 2x12",
+          "Copenhagen Plank L2 2x10"
+        ]
+      },
+      {
+        "name": "Strength",
+        "items": [
+          "Back Squat 14,12,10,8,10 @ 55,65,75,77.5,75kg",
+          "Iso Split Squat 4x10",
+          "Sled Push V02 4x12.5m @ 120,130,140,140kg"
+        ]
+      },
+      {
+        "name": "Body Armour - 3 Rounds",
+        "items": [
+          "20 Back Extension (10-15kg)",
+          "20 Reverse Hyper (30kg)",
+          "2x20 KB Leg Extension (8-12kg)"
+        ]
+      },
+      {
+        "name": "Core Finisher (~8-10min)",
+        "items": [
+          "Loaded Carry: 2x40m Farmer Carry 2KB 28kg",
+          "Ab Wheel Rollout 3x10",
+          "Copenhagen Plank 3x0:20 each side"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-07-28",
+    "dow": "Tue",
+    "daysOut": 25,
+    "week": 1,
+    "phase": "Build",
+    "type": "strength",
+    "label": "Push",
+    "title": "Upper Body Push",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "Band pull-aparts 2x15",
+          "Scap push-ups 2x10",
+          "Arm circles / shoulder prep"
+        ]
+      },
+      {
+        "name": "Strength",
+        "items": [
+          "Bench Press 4x8",
+          "Push Press (or Overhead Press) 4x8",
+          "Weighted Dips 3x10",
+          "Iso Bench Press 4x0:07 @ 6,7,8,8 RPE",
+          "Plyo Push-Ups 4x8"
+        ]
+      },
+      {
+        "name": "Core Finisher (~8-10min)",
+        "items": [
+          "Pallof Press 3x12 each side",
+          "Hollow Hold 3x0:30",
+          "Weighted Decline Sit-up 3x12"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-07-29",
+    "dow": "Wed",
+    "daysOut": 24,
+    "week": 1,
+    "phase": "Build",
+    "type": "intervals",
+    "label": "Intervals",
+    "title": "Intervals - Threshold Blocks",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "MOJO: Cat Cow 0:30, Quadruped Hip Circles 1x20, Supine Leg Swing 1x20, T-Spine Reach 1:00",
+          "Aerobic Prep: Run 10min easy"
+        ]
+      },
+      {
+        "name": "Main - 5 Sets",
+        "items": [
+          "4min Run @ Zone 4 (comfortably hard, ~10k effort)",
+          "2min easy jog recovery between reps",
+          "Goal: repeat same distance each rep - consistency is the workout"
+        ]
+      },
+      {
+        "name": "Cooldown",
+        "items": [
+          "5min easy jog"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-07-30",
+    "dow": "Thu",
+    "daysOut": 23,
+    "week": 1,
+    "phase": "Build",
+    "type": "strength",
+    "label": "Pull",
+    "title": "Upper Body Pull",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "Band pull-aparts 2x15",
+          "Scap pull-ups 2x8"
+        ]
+      },
+      {
+        "name": "Main (enjoy - 60-75min, hypertrophy)",
+        "items": [
+          "Pull-ups 4x max",
+          "Barbell Row 4x10",
+          "Lat Pulldown 3x12",
+          "Face Pulls 3x15",
+          "Biceps Curls 3x12"
+        ]
+      },
+      {
+        "name": "Note",
+        "items": [
+          "No leg work, no metcon finisher - keep it a pure pull day"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-07-31",
+    "dow": "Fri",
+    "daysOut": 22,
+    "week": 1,
+    "phase": "Build",
+    "type": "crossfit",
+    "label": "CrossFit",
+    "title": "CrossFit Class",
+    "sections": [
+      {
+        "name": "Wildcard",
+        "items": [
+          "Attend regular class (long-cardio style)",
+          "Steer your own effort down where possible - protects Saturday"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-01",
+    "dow": "Sat",
+    "daysOut": 21,
+    "week": 1,
+    "phase": "Build",
+    "type": "hyrox",
+    "label": "Hyrox",
+    "title": "Half Hyrox - Stations 1-4 (compromised run)",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "10min easy run",
+          "5min dynamic stretching"
+        ]
+      },
+      {
+        "name": "Main - station FIRST, then run",
+        "items": [
+          "1000m SkiErg -> 1km Run",
+          "50m Sled Push (race weight) -> 1km Run",
+          "50m Sled Pull (race weight) -> 1km Run",
+          "80m Burpee Broad Jump -> 1km Run",
+          "Race pace - run compromised off each station",
+          "Time each segment including transitions"
+        ]
+      },
+      {
+        "name": "Cooldown",
+        "items": [
+          "10min easy walk/jog"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-02",
+    "dow": "Sun",
+    "daysOut": 20,
+    "week": 2,
+    "phase": "Peak",
+    "type": "run",
+    "label": "Run",
+    "title": "Long Run - Zone 2",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "MOJO (full)",
+          "Aerobic Prep: Run 10min easy"
+        ]
+      },
+      {
+        "name": "Main",
+        "items": [
+          "50min continuous run - easy Zone 2",
+          "Slightly longer than last week"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-03",
+    "dow": "Mon",
+    "daysOut": 19,
+    "week": 2,
+    "phase": "Peak",
+    "type": "strength",
+    "label": "Lower",
+    "title": "Lower Body Strength (heavier)",
+    "sections": [
+      {
+        "name": "Core Activation",
+        "items": [
+          "TRX Body Saw 2x12",
+          "TRX Hamstring Curls 2x12",
+          "Copenhagen Plank L2 2x10"
+        ]
+      },
+      {
+        "name": "Strength",
+        "items": [
+          "Back Squat 12,10,8,6,8 @ 60,70,80,82,80kg",
+          "Iso Split Squat 5x10",
+          "Sled Push V02 5x12.5m @ 120,130,140,150,150kg"
+        ]
+      },
+      {
+        "name": "Body Armour - 3 Rounds",
+        "items": [
+          "20 Back Extension (10-15kg)",
+          "20 Reverse Hyper (30kg)",
+          "2x20 KB Leg Extension (8-12kg)"
+        ]
+      },
+      {
+        "name": "Core Finisher (~8-10min)",
+        "items": [
+          "Loaded Carry: 2x40m Front Rack Carry 2KB 20kg",
+          "Hanging Leg Raise 3x10",
+          "Side Plank Rotation 3x12 each side"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-04",
+    "dow": "Tue",
+    "daysOut": 18,
+    "week": 2,
+    "phase": "Peak",
+    "type": "strength",
+    "label": "Push",
+    "title": "Upper Body Push (heavier)",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "Band pull-aparts 2x15",
+          "Scap push-ups 2x10"
+        ]
+      },
+      {
+        "name": "Strength",
+        "items": [
+          "Bench Press 5x6 (heavier)",
+          "Push Press 4x6",
+          "Weighted Dips 3x12",
+          "Iso Bench Press 5x0:09 @ 6,7,8,9,9 RPE",
+          "Plyo Push-Ups 5x8"
+        ]
+      },
+      {
+        "name": "Core Finisher (~8-10min)",
+        "items": [
+          "Pallof Press (tall kneeling) 3x12 each side",
+          "Hanging Knee Raise 3x12",
+          "Plank Pull-Through 3x10 each side"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-05",
+    "dow": "Wed",
+    "daysOut": 17,
+    "week": 2,
+    "phase": "Peak",
+    "type": "intervals",
+    "label": "Intervals",
+    "title": "Intervals - Race-Pace 1km Repeats",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "MOJO (full)",
+          "Aerobic Prep: Run 10min easy"
+        ]
+      },
+      {
+        "name": "Main - 6 Reps",
+        "items": [
+          "6x 1km at fast-but-repeatable effort",
+          "90s-2min easy recovery between reps",
+          "Target: hold pace or negative-split across all 6",
+          "Most race-specific interval - rehearse race effort"
+        ]
+      },
+      {
+        "name": "Cooldown",
+        "items": [
+          "5min easy jog"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-06",
+    "dow": "Thu",
+    "daysOut": 16,
+    "week": 2,
+    "phase": "Peak",
+    "type": "strength",
+    "label": "Pull",
+    "title": "Upper Body Pull",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "Band pull-aparts 2x15",
+          "Scap pull-ups 2x8"
+        ]
+      },
+      {
+        "name": "Main (enjoy - hypertrophy)",
+        "items": [
+          "Weighted Pull-ups 4x6",
+          "Pendlay Row 4x8",
+          "Single-arm DB Row 3x10 each side",
+          "Face Pulls 3x15",
+          "Hammer Curls 3x12"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-07",
+    "dow": "Fri",
+    "daysOut": 15,
+    "week": 2,
+    "phase": "Peak",
+    "type": "crossfit",
+    "label": "CrossFit",
+    "title": "CrossFit Class",
+    "sections": [
+      {
+        "name": "Wildcard",
+        "items": [
+          "Attend regular class (long-cardio style)",
+          "Steer effort down where possible"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-08",
+    "dow": "Sat",
+    "daysOut": 14,
+    "week": 2,
+    "phase": "Peak",
+    "type": "hyrox",
+    "label": "Hyrox",
+    "title": "Half Hyrox - Stations 5-8 (compromised run)",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "10min easy run",
+          "5min dynamic stretching"
+        ]
+      },
+      {
+        "name": "Main - station FIRST, then run",
+        "items": [
+          "1000m Row -> 1km Run",
+          "200m Farmer Carry (2KB 24kg) -> 1km Run",
+          "100m Lunges (DB 2x15kg) -> 1km Run",
+          "100 Wall Balls (9kg) -> 1km Run",
+          "Race pace - run compromised off each station",
+          "Time each segment including transitions"
+        ]
+      },
+      {
+        "name": "Cooldown",
+        "items": [
+          "10min easy walk/jog"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-09",
+    "dow": "Sun",
+    "daysOut": 13,
+    "week": 3,
+    "phase": "Sharpen",
+    "type": "run",
+    "label": "Run",
+    "title": "Long Run - Zone 2",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "MOJO (full)",
+          "Aerobic Prep: Run 10min easy"
+        ]
+      },
+      {
+        "name": "Main",
+        "items": [
+          "45min continuous run - easy Zone 2",
+          "Volume starting to pull back"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-10",
+    "dow": "Mon",
+    "daysOut": 12,
+    "week": 3,
+    "phase": "Sharpen",
+    "type": "strength",
+    "label": "Lower",
+    "title": "Lower Body Strength (peak load)",
+    "sections": [
+      {
+        "name": "Core Activation",
+        "items": [
+          "TRX Body Saw 2x12",
+          "TRX Hamstring Curls 2x12",
+          "Copenhagen Plank L2 2x10"
+        ]
+      },
+      {
+        "name": "Strength",
+        "items": [
+          "Back Squat 10,8,6,6 @ 66,77,88,95kg (top-end strength)",
+          "Iso Split Squat 4x8",
+          "Sled Push 4x12.5m @ 140,150,150,150kg"
+        ]
+      },
+      {
+        "name": "Body Armour - 3 Rounds",
+        "items": [
+          "20 Back Extension (10-15kg)",
+          "20 Reverse Hyper (30kg)",
+          "2x20 KB Leg Extension (8-12kg)"
+        ]
+      },
+      {
+        "name": "Core Finisher (~8-10min)",
+        "items": [
+          "Loaded Carry: 2x40m Farmer Carry 2KB 32kg",
+          "Ab Wheel Rollout 3x12",
+          "Copenhagen Plank 3x0:25 each side"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-11",
+    "dow": "Tue",
+    "daysOut": 11,
+    "week": 3,
+    "phase": "Sharpen",
+    "type": "strength",
+    "label": "Push",
+    "title": "Upper Body Push",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "Band pull-aparts 2x15",
+          "Scap push-ups 2x10"
+        ]
+      },
+      {
+        "name": "Strength (crisp, not to failure - sim in 4 days)",
+        "items": [
+          "Bench Press 4x6",
+          "Push Press 4x6",
+          "Weighted Dips 3x10"
+        ]
+      },
+      {
+        "name": "Core Finisher (~8min)",
+        "items": [
+          "Pallof Press 3x10 each side",
+          "Hollow Rock 3x15",
+          "V-Up 3x12"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-12",
+    "dow": "Wed",
+    "daysOut": 10,
+    "week": 3,
+    "phase": "Sharpen",
+    "type": "intervals",
+    "label": "Intervals",
+    "title": "Intervals - Sharpener (broken pace)",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "MOJO (full)",
+          "Aerobic Prep: Run 10min easy"
+        ]
+      },
+      {
+        "name": "Main - 4 Sets",
+        "items": [
+          "3min Run @ Zone 4/5 (sharp, race-pace or quicker)",
+          "2min recovery between reps",
+          "Shorter, sharper, lower volume - prime top end before sim"
+        ]
+      },
+      {
+        "name": "Cooldown",
+        "items": [
+          "5min easy jog"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-13",
+    "dow": "Thu",
+    "daysOut": 9,
+    "week": 3,
+    "phase": "Sharpen",
+    "type": "strength",
+    "label": "Pull",
+    "title": "Upper Body Pull (light)",
+    "sections": [
+      {
+        "name": "Main (keep easy - last session before sim rest)",
+        "items": [
+          "Pull-ups 3x submax",
+          "Barbell Row 3x10 moderate",
+          "Face Pulls 3x15",
+          "Biceps Curls 3x12"
+        ]
+      },
+      {
+        "name": "Note",
+        "items": [
+          "Nothing taxing - this is the last 'extra' before resting into the sim"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-14",
+    "dow": "Fri",
+    "daysOut": 8,
+    "week": 3,
+    "phase": "Sharpen",
+    "type": "rest",
+    "label": "Rest",
+    "title": "REST - Pre-Sim",
+    "sections": [
+      {
+        "name": "Rest",
+        "items": [
+          "Full rest",
+          "Hydrate, sleep well",
+          "Prep sim kit + nutrition"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-15",
+    "dow": "Sat",
+    "daysOut": 7,
+    "week": 3,
+    "phase": "Sharpen",
+    "type": "hyrox",
+    "label": "Hyrox",
+    "title": "Sharpener - Race-Pace Primer",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "10min easy run",
+          "5min dynamic stretching"
+        ]
+      },
+      {
+        "name": "Main - short + sharp (NOT a full sim)",
+        "items": [
+          "3 rounds, station first then run:",
+          "500m SkiErg -> 1km Run at race pace",
+          "25m Sled Push (race weight) -> 1km Run at race pace",
+          "500m Row -> 1km Run at race pace",
+          "Full recovery between rounds (3min)",
+          "Goal: feel race pace, sharpen transitions - stay fresh"
+        ]
+      },
+      {
+        "name": "Cooldown",
+        "items": [
+          "10min easy walk/jog"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-16",
+    "dow": "Sun",
+    "daysOut": 6,
+    "week": 4,
+    "phase": "Taper",
+    "type": "rest",
+    "label": "Rest",
+    "title": "REST - Post-Sim",
+    "sections": [
+      {
+        "name": "Recovery",
+        "items": [
+          "Full rest",
+          "Optional 15-20min easy walk",
+          "Review sim data with fresh eyes"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-17",
+    "dow": "Mon",
+    "daysOut": 5,
+    "week": 4,
+    "phase": "Taper",
+    "type": "run",
+    "label": "Run",
+    "title": "Easy Shakeout",
+    "sections": [
+      {
+        "name": "Main",
+        "items": [
+          "20-30min easy Zone 2 run",
+          "Light mobility after",
+          "Flush the legs - nothing taxing"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-18",
+    "dow": "Tue",
+    "daysOut": 4,
+    "week": 4,
+    "phase": "Taper",
+    "type": "intervals",
+    "label": "Intervals",
+    "title": "Short Sharpener",
+    "sections": [
+      {
+        "name": "Warm-up",
+        "items": [
+          "10min easy run + drills"
+        ]
+      },
+      {
+        "name": "Main - crisp + low volume",
+        "items": [
+          "4x [1min @ race-pace effort / full recovery]",
+          "OR a few light sled pushes at race weight",
+          "Keep the system primed - do NOT overdo it"
+        ]
+      },
+      {
+        "name": "Cooldown",
+        "items": [
+          "5min easy"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-19",
+    "dow": "Wed",
+    "daysOut": 3,
+    "week": 4,
+    "phase": "Taper",
+    "type": "rest",
+    "label": "Rest",
+    "title": "REST / Light Mobility",
+    "sections": [
+      {
+        "name": "Optional",
+        "items": [
+          "Light mobility if desired",
+          "Optional easy 15-20min walk or bike"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-20",
+    "dow": "Thu",
+    "daysOut": 2,
+    "week": 4,
+    "phase": "Taper",
+    "type": "rest",
+    "label": "Rest",
+    "title": "REST",
+    "sections": [
+      {
+        "name": "Pre-Race",
+        "items": [
+          "Full rest",
+          "Hydrate, sleep well"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-21",
+    "dow": "Fri",
+    "daysOut": 1,
+    "week": 4,
+    "phase": "Taper",
+    "type": "rest",
+    "label": "Rest",
+    "title": "REST - Day Before Race",
+    "sections": [
+      {
+        "name": "Pre-Race",
+        "items": [
+          "Optional 10min shakeout walk",
+          "Prep kit, nutrition, logistics",
+          "Early night"
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-08-22",
+    "dow": "Sat",
+    "daysOut": 0,
+    "week": 4,
+    "phase": "Taper",
+    "type": "race",
+    "label": "Race",
+    "title": "RACE DAY - HYROX DOUBLES (with Vasco)",
+    "sections": [
+      {
+        "name": "Compete",
+        "items": [
+          "SEND IT"
+        ]
+      }
+    ]
+  }
+];
+
+
+/* ---------- config ---------- */
+const RACE_DATE = "2026-08-22";
+const TYPE = {
+  run:{c:"#4CC2A0",name:"Run"}, strength:{c:"#E0A73B",name:"Strength"},
+  intervals:{c:"#FF5B2E",name:"Intervals"}, hyrox:{c:"#C65CFF",name:"Hyrox"},
+  crossfit:{c:"#5B9CF5",name:"CrossFit"}, rest:{c:"#55636E",name:"Rest"}, race:{c:"#FF5B2E",name:"Race"}
+};
+const PHASES=["Build","Peak","Sharpen","Taper"];
+
+/* ---------- state ---------- */
+let store = load();
+function load(){ try{return JSON.parse(localStorage.getItem("raceblock")||"{}")}catch(e){return {}} }
+function save(){ try{localStorage.setItem("raceblock",JSON.stringify(store))}catch(e){} }
+function isDone(d){ return !!(store[d]&&store[d].done) }
+function getNote(d){ return (store[d]&&store[d].note)||"" }
+function setDone(d,v){ store[d]=store[d]||{}; store[d].done=v; save() }
+function setNote(d,v){ store[d]=store[d]||{}; store[d].note=v; save() }
+
+/* ---------- date helpers ---------- */
+function today(){ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}` }
+function parse(d){ const [y,m,dd]=d.split("-").map(Number); return new Date(y,m-1,dd) }
+function daysOut(d){ return Math.round((parse(RACE_DATE)-parse(d))/864e5) }
+function fmtLong(d){ const dt=parse(d); return dt.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"}) }
+function byDate(d){ return PROGRAMME.find(e=>e.date===d) }
+
+let currentView="today";
+let sheetDate=null;
+
+/* ---------- top bar ---------- */
+function renderTop(){
+  const t=today();
+  const dOut=daysOut(t);
+  const cdNum=document.getElementById("cdNum");
+  const cdLbl=document.getElementById("cdLbl");
+  if(dOut>0){cdNum.textContent=dOut;cdLbl.textContent=dOut===1?"day out":"days out";}
+  else if(dOut===0){cdNum.textContent="GO";cdLbl.textContent="race day";}
+  else{cdNum.textContent="✓";cdLbl.textContent="done";}
+
+  // phase progress: which phase are we in, how far
+  const first=parse(PROGRAMME[0].date), last=parse(RACE_DATE);
+  const totalDays=(last-first)/864e5;
+  const elapsed=Math.max(0,Math.min(totalDays,(parse(t)-first)/864e5));
+  const strip=document.getElementById("phaseStrip");
+  const labels=document.getElementById("phaseLabels");
+  strip.innerHTML=""; labels.innerHTML="";
+  const cur=byDate(t);
+  const curPhase = cur?cur.phase:(dOut<0?"Taper":"Build");
+  PHASES.forEach((ph,i)=>{
+    const seg=document.createElement("div"); seg.className="phase-seg";
+    const weeksInPhase=PROGRAMME.filter(e=>e.phase===ph);
+    const phStart=weeksInPhase.length?parse(weeksInPhase[0].date):first;
+    const phEnd=weeksInPhase.length?parse(weeksInPhase[weeksInPhase.length-1].date):last;
+    const now=parse(t);
+    if(now>phEnd){ seg.classList.add("done"); }
+    else if(now>=phStart && now<=phEnd){
+      seg.classList.add("active");
+      const p=Math.max(.05,Math.min(1,(now-phStart)/((phEnd-phStart)||1)));
+      seg.style.setProperty("--p",p);
+    }
+    seg.innerHTML='<div class="fill"></div>';
+    strip.appendChild(seg);
+    const lb=document.createElement("span");
+    lb.textContent=ph; if(ph===curPhase)lb.classList.add("on");
+    labels.appendChild(lb);
+  });
+}
+
+/* ---------- TODAY ---------- */
+function renderToday(){
+  const t=today();
+  let e=byDate(t);
+  const view=document.getElementById("view");
+  // Before block starts or after race
+  if(!e){
+    const dOut=daysOut(t);
+    if(dOut>0){
+      // before programme starts
+      const first=PROGRAMME[0];
+      view.innerHTML=`<div class="today fadein">
+        <div class="eyebrow"><span class="tick"></span>Not started yet</div>
+        <div class="hero restday"><div class="hero-title">Block starts ${fmtLong(first.date)}</div>
+        <div class="hero-flag">Your first session: ${first.title}. See the full plan in Block.</div></div></div>`;
+    } else {
+      view.innerHTML=`<div class="today fadein"><div class="hero raceday"><div class="hero-title">Race block complete</div><div class="hero-flag">Nice work. Time to build the next one.</div></div></div>`;
+    }
+    return;
+  }
+  view.innerHTML=`<div class="today fadein">${heroCard(e,true)}</div>`;
+  wireToday(e);
+}
+
+function heroCard(e,full){
+  const col=TYPE[e.type].c;
+  const done=isDone(e.date);
+  const isRace=e.type==="race";
+  const isRest=e.type==="rest";
+  const dOut=e.daysOut;
+  const hyroxCue = e.type==="hyrox" && !isRace;
+  let secHtml="";
+  if(full){
+    secHtml=e.sections.map(s=>{
+      const items=s.items.map((it,i)=>{
+        const cue=/^(Goal|Focus|Target|Note|Race pace|Steer|Keep|Nothing|Most race|Time each|Full recovery|Volume|Slightly)/.test(it) || it.startsWith("Station");
+        return `<div class="ex${cue?' cue':''}"><span class="ix">${cue?'›':String(i+1).padStart(2,'0')}</span><span>${esc(it)}</span></div>`;
+      }).join("");
+      return `<div class="sec"><div class="sec-name">${esc(s.name)}</div>${items}</div>`;
+    }).join("");
+  }
+  return `<div class="eyebrow"><span class="tick"></span>${dOut>0?dOut+' days to race':(dOut===0?'RACE DAY':'')} · ${e.phase} phase</div>
+  <div class="hero ${isRest?'restday':''} ${isRace?'raceday':''}" style="--typecol:${col}">
+    <div class="hero-top">
+      <div class="type-chip" style="--typecol:${col}"><span class="type-dot"></span>${e.label}</div>
+      <div class="daymeta">${e.dow} · <b>${fmtDate(e.date)}</b></div>
+    </div>
+    <div class="hero-title">${esc(e.title)}</div>
+    ${hyroxCue?'<div class="hero-flag"><span class="hot">Station first, then run</span> — practise running compromised.</div>':''}
+    ${full?secHtml:''}
+    ${full && !isRest ? `<button class="complete-btn ${done?'done':''}" style="--typecol:${col}" id="cbtn">
+      <svg viewBox="0 0 24 24">${done?'<path d="M20 6L9 17l-5-5"/>':'<circle cx="12" cy="12" r="9"/>'}</svg>
+      ${done?'Completed':'Mark complete'}
+    </button>`:''}
+    ${full && isRest ? `<button class="complete-btn ${done?'done':''}" style="--typecol:var(--run)" id="cbtn">
+      <svg viewBox="0 0 24 24">${done?'<path d="M20 6L9 17l-5-5"/>':'<circle cx="12" cy="12" r="9"/>'}</svg>
+      ${done?'Rest logged':'Log rest day'}
+    </button>`:''}
+    ${full && !isRace ? `<div class="notes"><textarea id="noteBox" placeholder="Log how it felt, weights used, times...">${esc(getNote(e.date))}</textarea></div>`:''}
+  </div>`;
+}
+
+function wireToday(e){
+  const btn=document.getElementById("cbtn");
+  if(btn) btn.onclick=()=>{ setDone(e.date,!isDone(e.date)); renderToday(); renderTop(); };
+  const nb=document.getElementById("noteBox");
+  if(nb){ let tmr; nb.oninput=()=>{ clearTimeout(tmr); tmr=setTimeout(()=>setNote(e.date,nb.value),400); }; }
+}
+
+/* ---------- BLOCK ---------- */
+function renderBlock(){
+  const t=today();
+  const view=document.getElementById("view");
+  let weeks={};
+  PROGRAMME.forEach(e=>{ (weeks[e.week]=weeks[e.week]||[]).push(e); });
+  let html='<div class="block fadein">';
+  Object.keys(weeks).forEach(wk=>{
+    const list=weeks[wk];
+    const ph=list[0].phase;
+    const wkStart=fmtDate(list[0].date), wkEnd=fmtDate(list[list.length-1].date);
+    html+=`<div class="wk"><div class="wk-head"><div class="wk-title">Week ${wk}</div><div class="wk-phase">${ph} · ${wkStart}–${wkEnd}</div></div><div class="spine">`;
+    list.forEach(e=>{
+      const col=TYPE[e.type].c;
+      const done=isDone(e.date);
+      const isToday=e.date===t;
+      const isRace=e.type==="race";
+      html+=`<div class="node ${done?'done':''} ${isToday?'today':''} ${isRace?'flag-node':''}" style="--typecol:${col}">
+        <div class="node-card" onclick="openSheet('${e.date}')">
+          <div class="nc-day">${e.dow}<b>${parse(e.date).getDate()}</b></div>
+          <div class="nc-body">
+            <div class="nc-label" style="color:${col}">${e.label}</div>
+            <div class="nc-title">${esc(e.title)}</div>
+          </div>
+          ${done?'<div class="nc-check"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>':`<div class="nc-out">${e.daysOut}d</div>`}
+        </div></div>`;
+    });
+    html+='</div></div>';
+  });
+  html+='</div>';
+  view.innerHTML=html;
+}
+
+/* ---------- STATS ---------- */
+function renderStats(){
+  const view=document.getElementById("view");
+  const trainable=PROGRAMME.filter(e=>e.type!=="race");
+  const doneList=trainable.filter(e=>isDone(e.date));
+  const pct=Math.round(100*doneList.length/trainable.length);
+  // by type
+  const types=["strength","run","intervals","hyrox","crossfit","rest"];
+  const counts={};
+  types.forEach(ty=>{
+    const all=PROGRAMME.filter(e=>e.type===ty);
+    const dn=all.filter(e=>isDone(e.date));
+    counts[ty]={all:all.length,done:dn.length};
+  });
+  const streak=calcStreak();
+  let html=`<div class="stats fadein">
+    <div class="bigstat">
+      <div class="pct">${pct}<span class="u">%</span></div>
+      <div class="cap">Block complete</div>
+      <div class="progbar"><div class="fill" style="width:${pct}%"></div></div>
+    </div>
+    <div class="statgrid">
+      <div class="statcard"><div class="n">${doneList.length}<span style="color:var(--muted);font-size:16px">/${trainable.length}</span></div><div class="l">Sessions done</div></div>
+      <div class="statcard" style="--typecol:var(--intervals)"><div class="n">${streak}</div><div class="l">Day streak</div></div>
+    </div>
+    <div class="bytype"><h4>By session type</h4>`;
+  types.forEach(ty=>{
+    const c=counts[ty]; if(c.all===0)return;
+    const col=TYPE[ty].c;
+    const p=Math.round(100*c.done/c.all);
+    html+=`<div class="tyrow"><span class="dot" style="background:${col}"></span>
+      <span class="nm">${TYPE[ty].name}</span>
+      <span class="minibar"><span class="f" style="width:${p}%;background:${col}"></span></span>
+      <span class="ct">${c.done}/${c.all}</span></div>`;
+  });
+  html+=`</div></div>`;
+  view.innerHTML=html;
+}
+function calcStreak(){
+  // consecutive completed trainable days up to today, counting backwards
+  const t=parse(today());
+  let streak=0;
+  let cursor=new Date(t);
+  for(let i=0;i<60;i++){
+    const ds=`${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,"0")}-${String(cursor.getDate()).padStart(2,"0")}`;
+    const e=byDate(ds);
+    if(!e){cursor.setDate(cursor.getDate()-1);continue;}
+    if(e.type==="rest"){ cursor.setDate(cursor.getDate()-1); continue; }
+    if(isDone(ds)){ streak++; cursor.setDate(cursor.getDate()-1); }
+    else break;
+  }
+  return streak;
+}
+
+/* ---------- SHEET ---------- */
+function openSheet(date){
+  sheetDate=date;
+  const e=byDate(date);
+  const col=TYPE[e.type].c;
+  const done=isDone(date);
+  const isRest=e.type==="rest", isRace=e.type==="race";
+  const hyroxCue=e.type==="hyrox"&&!isRace;
+  let secHtml=e.sections.map(s=>{
+    const items=s.items.map((it,i)=>{
+      const cue=/^(Goal|Focus|Target|Note|Race pace|Steer|Keep|Nothing|Most race|Time each|Full recovery|Volume|Slightly)/.test(it)||it.startsWith("Station");
+      return `<div class="ex${cue?' cue':''}"><span class="ix">${cue?'›':String(i+1).padStart(2,'0')}</span><span>${esc(it)}</span></div>`;
+    }).join("");
+    return `<div class="sec"><div class="sec-name" style="color:${col}">${esc(s.name)}</div>${items}</div>`;
+  }).join("");
+  document.getElementById("sheetBody").innerHTML=`
+    <div class="hero-top" style="margin-bottom:14px">
+      <div class="type-chip" style="--typecol:${col}"><span class="type-dot"></span>${e.label}</div>
+      <div class="daymeta">${e.dow} · <b>${fmtDate(date)}</b> · ${e.daysOut}d out</div>
+    </div>
+    <div class="hero-title" style="font-family:var(--disp);font-weight:700;font-size:23px;letter-spacing:-.02em;margin-bottom:${hyroxCue?'6px':'4px'}">${esc(e.title)}</div>
+    ${hyroxCue?'<div class="hero-flag" style="font-size:12px;color:var(--muted);margin-bottom:10px"><span style="color:var(--hyrox);font-weight:600">Station first, then run</span> — practise running compromised.</div>':''}
+    ${secHtml}
+    ${!isRace?`<button class="complete-btn ${done?'done':''}" style="--typecol:${isRest?'var(--run)':col};margin-top:20px" onclick="toggleSheet()">
+      <svg viewBox="0 0 24 24">${done?'<path d="M20 6L9 17l-5-5"/>':'<circle cx="12" cy="12" r="9"/>'}</svg>
+      ${done?(isRest?'Rest logged':'Completed'):(isRest?'Log rest day':'Mark complete')}
+    </button>`:''}
+    ${!isRace?`<div class="notes"><textarea id="sheetNote" placeholder="Log how it felt, weights used, times...">${esc(getNote(date))}</textarea></div>`:''}`;
+  document.getElementById("sheetBg").classList.add("open");
+  document.getElementById("sheet").classList.add("open");
+  const sn=document.getElementById("sheetNote");
+  if(sn){let tmr;sn.oninput=()=>{clearTimeout(tmr);tmr=setTimeout(()=>setNote(date,sn.value),400);};}
+}
+function toggleSheet(){ setDone(sheetDate,!isDone(sheetDate)); openSheet(sheetDate); renderTop(); if(currentView==="block")renderBlock(); if(currentView==="stats")renderStats(); }
+function closeSheet(){ document.getElementById("sheetBg").classList.remove("open"); document.getElementById("sheet").classList.remove("open"); }
+
+/* ---------- util ---------- */
+function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function fmtDate(d){ const dt=parse(d); return dt.toLocaleDateString("en-GB",{day:"numeric",month:"short"}); }
+
+/* ---------- view switch ---------- */
+function setView(v){
+  currentView=v;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v));
+  if(v==="today")renderToday();
+  else if(v==="block")renderBlock();
+  else renderStats();
+  window.scrollTo(0,0);
+  if(v==="block"){ setTimeout(()=>{ const el=document.querySelector(".node.today"); if(el)el.scrollIntoView({behavior:"smooth",block:"center"}); },100); }
+}
+
+/* ---------- init ---------- */
+renderTop();
+renderToday();
+</script>
+</body>
+</html>
